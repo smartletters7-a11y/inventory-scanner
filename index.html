@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Barcode Scanner - Inventory</title>
+    <script src="https://cdn.jsdelivr.net/npm/quagga@0.12.1/dist/quagga.min.js">
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: #f0f2f5;
+            padding: 15px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .header {
+            background: linear-gradient(135deg, #1a237e, #0d47a1);
+            color: #fff;
+            padding: 18px 24px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .header h1 {
+            font-size: 22px;
+        }
+        .header h1 span {
+            color: #ffd54f;
+        }
+        .header select {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            background: #fff;
+            color: #1a237e;
+            cursor: pointer;
+            outline: none;
+            min-width: 160px;
+        }
+        .scanner-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 15px;
+        }
+        .scanner-box h2 {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .scanner-box h2 .status {
+            font-size: 12px;
+            padding: 2px 14px;
+            border-radius: 20px;
+            background: #ffebee;
+            color: #c62828;
+        }
+        .scanner-box h2 .status.on {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        .scanner-box h2 .file-badge {
+            font-size: 11px;
+            padding: 2px 14px;
+            border-radius: 20px;
+            background: #e3f2fd;
+            color: #0d47a1;
+            font-weight: 400;
+        }
+        #scanner-container {
+            width: 100%;
+            height: 280px;
+            background: #1a1a2e;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        #scanner-container video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        #scanner-container .scan-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 60px;
+            border: 3px solid rgba(0, 255, 0, 0.7);
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.2);
+            pointer-events: none;
+        }
+        .scanner-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-primary {
+            background: #1a237e;
+            color: #fff;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: #0d47a1;
+        }
+        .btn-danger {
+            background: #c62828;
+            color: #fff;
+        }
+        .btn-danger:hover:not(:disabled) {
+            background: #b71c1c;
+        }
+        .btn-success {
+            background: #2e7d32;
+            color: #fff;
+        }
+        .btn-success:hover:not(:disabled) {
+            background: #1b5e20;
+        }
+        .btn-warning {
+            background: #f57f17;
+            color: #fff;
+        }
+        .btn-warning:hover:not(:disabled) {
+            background: #e65100;
+        }
+        .btn-outline {
+            background: transparent;
+            color: #1a237e;
+            border: 2px solid #1a237e;
+        }
+        .btn-outline:hover {
+            background: #1a237e;
+            color: #fff;
+        }
+        .btn-sm {
+            padding: 6px 14px;
+            font-size: 12px;
+        }
+        .btn-upload {
+            background: #4CAF50;
+            color: #fff;
+        }
+        .btn-upload:hover:not(:disabled) {
+            background: #388E3C;
+        }
+        .manual-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        .manual-row input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            min-width: 120px;
+        }
+        .manual-row input:focus {
+            border-color: #1a237e;
+        }
+        .product-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+            margin-bottom: 15px;
+            min-height: 180px;
+        }
+        .product-box .empty {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+            padding: 20px 0;
+            text-align: center;
+        }
+        .product-box .empty .icon {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+        .product-detail {
+            display: none;
+        }
+        .product-detail.show {
+            display: block;
+        }
+        .product-detail .sku {
+            background: #e3f2fd;
+            color: #0d47a1;
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .product-detail .name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1a237e;
+            margin: 6px 0 4px;
+        }
+        .product-detail .price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2e7d32;
+            margin: 4px 0 10px;
+        }
+        .stock-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin: 8px 0 12px;
+        }
+        @media (max-width: 500px) {
+            .stock-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .stock-item {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border-left: 4px solid #1a237e;
+        }
+        .stock-item .label {
+            font-size: 10px;
+            color: #888;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .stock-item .value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1a237e;
+        }
+        .stock-item .value.negative {
+            color: #c62828;
+        }
+        .stock-item .value.warning {
+            color: #f57f17;
+        }
+        .qty-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #eee;
+        }
+        .qty-row input[type="number"] {
+            width: 80px;
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            outline: none;
+        }
+        .qty-row input[type="number"]:focus {
+            border-color: #1a237e;
+        }
+        .qty-actions {
+            display: flex;
+            gap: 4px;
+        }
+        .qty-actions button {
+            width: 36px;
+            height: 40px;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            background: #e8eaf6;
+            color: #1a237e;
+        }
+        .qty-actions button:hover {
+            background: #c5cae9;
+        }
+        .table-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+        .table-box .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .table-box .top h2 {
+            font-size: 16px;
+            color: #333;
+        }
+        .table-wrap {
+            max-height: 280px;
+            overflow-y: auto;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        table th {
+            background: #1a237e;
+            color: #fff;
+            padding: 10px 12px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            white-space: nowrap;
+        }
+        table td {
+            padding: 8px 12px;
+            border-bottom: 1px solid #eee;
+        }
+        table tr:hover td {
+            background: #f5f7ff;
+        }
+        .qty-col {
+            font-weight: 700;
+        }
+        .qty-col.negative {
+            color: #c62828;
+        }
+        .del-btn {
+            background: none;
+            border: none;
+            color: #c62828;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+        .del-btn:hover {
+            background: #ffebee;
+        }
+        .bottom-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #eee;
+            align-items: center;
+        }
+        .bottom-actions .info {
+            font-size: 13px;
+            color: #888;
+            flex: 1;
+            min-width: 120px;
+        }
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+        .file-input-wrapper input[type="file"] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            padding: 12px 24px;
+            border-radius: 10px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            transition: all 0.4s ease;
+            z-index: 999;
+            max-width: 90%;
+            text-align: center;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+        .toast.success {
+            background: #2e7d32;
+        }
+        .toast.error {
+            background: #c62828;
+        }
+        .toast.info {
+            background: #0d47a1;
+        }
+        .toast.warning {
+            background: #e65100;
+        }
+        .status-text {
+            font-size: 13px;
+            color: #666;
+            margin-top: 8px;
+        }
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .scanner-controls .btn {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>📦 <span>Scan</span>Inventory</h1>
+        <select id="branchSelect">
+            <option value="Shah Alam">🕌 Shah Alam</option>
+            <option value="Wangsa Melawati">🏙️ Wangsa Melawati</option>
+            <option value="SMFOOD (HQ)">🏢 SMFOOD (HQ)</option>
+            <option value="BSP">🏬 BSP</option>
+        </select>
+    </div>
+
+    <div class="scanner-box">
+        <h2>
+            📷 Barcode Scanner
+            <span class="status" id="cameraStatus">● Off</span>
+            <span class="file-badge" id="fileBadge">📄 No file loaded</span>
+        </h2>
+        <div id="scanner-container">
+            <div class="scan-overlay"></div>
+        </div>
+        <div class="scanner-controls">
+            <button class="btn btn-primary" id="startBtn">▶ Start Camera</button>
+            <button class="btn btn-danger" id="stopBtn" disabled>⏹ Stop</button>
+            <div class="file-input-wrapper">
+                <button class="btn btn-upload">📂 Upload CSV/Excel</button>
+                <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" />
+            </div>
+        </div>
+        <div class="manual-row">
+            <input type="text" id="manualInput" placeholder="Enter barcode or SKU..." />
+            <button class="btn btn-success" id="manualBtn">🔍 Lookup</button>
+        </div>
+        <div class="status-text" id="scanStatus">Ready to scan</div>
+    </div>
+
+    <div class="product-box" id="productBox">
+        <div class="empty" id="emptyState">
+            <div class="icon">📷</div>
+            <h3>Scan a Barcode</h3>
+            <p>Point camera at product barcode or enter manually</p>
+            <p style="font-size:12px;color:#aaa;margin-top:8px;">📂 Upload your CSV/Excel file first</p>
+        </div>
+        <div class="product-detail" id="productDetail">
+            <span class="sku" id="pSku">SKU: ---</span>
+            <div class="name" id="pName">Product Name</div>
+            <div class="price" id="pPrice">RM 0.00</div>
+            <div class="stock-grid">
+                <div class="stock-item">
+                    <div class="label">📊 Current Stock</div>
+                    <div class="value" id="pStock">0</div>
+                </div>
+                <div class="stock-item">
+                    <div class="label">⚠️ Warning Level</div>
+                    <div class="value" id="pWarning">0</div>
+                </div>
+                <div class="stock-item">
+                    <div class="label">✅ Ideal Level</div>
+                    <div class="value" id="pIdeal">0</div>
+                </div>
+            </div>
+            <div class="qty-row">
+                <label>✏️ Quantity:</label>
+                <div class="qty-actions">
+                    <button id="qtyDec">−</button>
+                    <button id="qtyInc">+</button>
+                </div>
+                <input type="number" id="qtyInput" value="1" min="1" />
+                <button class="btn btn-success" id="saveBtn">💾 Save</button>
+                <button class="btn btn-warning" id="resetBtn">↺ Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-box">
+        <div class="top">
+            <h2>📋 Updates (<span class="count" id="updateCount">0</span>)</h2>
+            <div>
+                <button class="btn btn-danger btn-sm" id="clearBtn">🗑️ Clear All</button>
+                <button class="btn btn-primary btn-sm" id="exportBtn">📥 Export CSV</button>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Barcode</th>
+                        <th>Product</th>
+                        <th>Branch</th>
+                        <th>Qty</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr>
+                        <td colspan="6" style="text-align:center;color:#999;padding:20px;">No updates yet</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="bottom-actions">
+            <span class="info" id="fileStatus">📂 Upload your CSV/Excel file to start</span>
+            <button class="btn btn-outline btn-sm" id="resetDataBtn">🔄 Reset Data</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ============================================================
+        // STATE
+        // ============================================================
+        let products = [];
+        let updates = [];
+        let currentProduct = null;
+        let currentBranch = 'Shah Alam';
+        let scannerRunning = false;
+        let lastScanned = '';
+        let fileName = '';
+
+        // ============================================================
+        // DOM REFS
+        // ============================================================
+        const $ = id => document.getElementById(id);
+        const branchSelect = $('branchSelect');
+        const startBtn = $('startBtn');
+        const stopBtn = $('stopBtn');
+        const manualInput = $('manualInput');
+        const manualBtn = $('manualBtn');
+        const fileInput = $('fileInput');
+        const productDetail = $('productDetail');
+        const emptyState = $('emptyState');
+        const pSku = $('pSku');
+        const pName = $('pName');
+        const pPrice = $('pPrice');
+        const pStock = $('pStock');
+        const pWarning = $('pWarning');
+        const pIdeal = $('pIdeal');
+        const qtyInput = $('qtyInput');
+        const qtyDec = $('qtyDec');
+        const qtyInc = $('qtyInc');
+        const saveBtn = $('saveBtn');
+        const resetBtn = $('resetBtn');
+        const tableBody = $('tableBody');
+        const updateCount = $('updateCount');
+        const clearBtn = $('clearBtn');
+        const exportBtn = $('exportBtn');
+        const resetDataBtn = $('resetDataBtn');
+        const toast = $('toast');
+        const fileStatus = $('fileStatus');
+        const fileBadge = $('fileBadge');
+        const cameraStatus = $('cameraStatus');
+        const scanStatus = $('scanStatus');
+        const scannerContainer = $('scanner-container');
+
+        // ============================================================
+        // TOAST
+        // ============================================================
+        let toastTimeout;
+
+        function showToast(msg, type = 'info') {
+            clearTimeout(toastTimeout);
+            toast.textContent = msg;
+            toast.className = 'toast ' + type;
+            void toast.offsetWidth;
+            toast.classList.add('show');
+            toastTimeout = setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // ============================================================
+        // PARSE CSV
+        // ============================================================
+        function parseCSV(text) {
+            const lines = text.split(/\r?\n/);
+            if (lines.length === 0) return [];
+
+            let headerLine = '';
+            let headerIndex = -1;
+            for (let i = 0; i < Math.min(lines.length, 20); i++) {
+                const trimmed = lines[i].trim();
+                if (trimmed && trimmed.includes('SKU') && trimmed.includes('Product Name')) {
+                    headerLine = trimmed;
+                    headerIndex = i;
+                    break;
+                }
+            }
+            if (!headerLine) {
+                headerLine = lines[0].trim();
+                headerIndex = 0;
+            }
+
+            const headers = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < headerLine.length; i++) {
+                const ch = headerLine[i];
+                if (ch === '"') {
+                    inQuotes = !inQuotes;
+                } else if (ch === ',' && !inQuotes) {
+                    headers.push(current.trim());
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            if (current) headers.push(current.trim());
+
+            const idx = {
+                sku: headers.indexOf('SKU'),
+                name: headers.indexOf('Product Name'),
+                category: headers.indexOf('Category'),
+                price: headers.indexOf('Tax-Exclusive Price'),
+                barcode: headers.indexOf('Barcode'),
+                shah: headers.indexOf('Yemen Arabic Market Shah Alam_Quantity'),
+                wangsa: headers.indexOf('Yemen Arabic Market Wangsa Melawati_Quantity'),
+                smfood: headers.indexOf('SMFOOD (HQ)_Quantity'),
+                bsp: headers.indexOf('Yemen Arabic Market BSP_Quantity'),
+                warningShah: headers.indexOf('Yemen Arabic Market Shah Alam_Warning Stock Level'),
+                idealShah: headers.indexOf('Yemen Arabic Market Shah Alam_Ideal Stock Level'),
+                warningWangsa: headers.indexOf('Yemen Arabic Market Wangsa Melawati_Warning Stock Level'),
+                idealWangsa: headers.indexOf('Yemen Arabic Market Wangsa Melawati_Ideal Stock Level'),
+                warningSmfood: headers.indexOf('SMFOOD (HQ)_Warning Stock Level'),
+                idealSmfood: headers.indexOf('SMFOOD (HQ)_Ideal Stock Level'),
+                warningBsp: headers.indexOf('Yemen Arabic Market BSP_Warning Stock Level'),
+                idealBsp: headers.indexOf('Yemen Arabic Market BSP_Ideal Stock Level'),
+            };
+
+            if (idx.sku === -1 || idx.name === -1) {
+                showToast('⚠️ Invalid CSV: Missing SKU or Product Name columns', 'error');
+                return [];
+            }
+
+            const result = [];
+            for (let i = headerIndex + 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) continue;
+
+                const values = [];
+                let currentVal = '';
+                let inQuotes2 = false;
+                for (let j = 0; j < line.length; j++) {
+                    const ch = line[j];
+                    if (ch === '"') {
+                        inQuotes2 = !inQuotes2;
+                    } else if (ch === ',' && !inQuotes2) {
+                        values.push(currentVal.trim());
+                        currentVal = '';
+                    } else {
+                        currentVal += ch;
+                    }
+                }
+                if (currentVal) values.push(currentVal.trim());
+
+                if (values.length <= Math.max(idx.sku, idx.name, idx.barcode)) continue;
+
+                const getVal = (i) => (i !== -1 && i < values.length) ? values[i] : '';
+                const getNum = (i) => {
+                    const v = getVal(i);
+                    const num = parseFloat(v);
+                    return isNaN(num) ? 0 : num;
+                };
+
+                const sku = getVal(idx.sku);
+                if (!sku) continue;
+
+                const product = {
+                    sku: sku,
+                    name: getVal(idx.name),
+                    category: getVal(idx.category) || 'Uncategorized',
+                    price: getNum(idx.price),
+                    barcode: getVal(idx.barcode) || sku,
+                    shahQty: getNum(idx.shah),
+                    wangsaQty: getNum(idx.wangsa),
+                    smfoodQty: getNum(idx.smfood),
+                    bspQty: getNum(idx.bsp),
+                    shahWarning: getNum(idx.warningShah) || 5,
+                    wangsaWarning: getNum(idx.warningWangsa) || 5,
+                    smfoodWarning: getNum(idx.warningSmfood) || 5,
+                    bspWarning: getNum(idx.warningBsp) || 5,
+                    shahIdeal: getNum(idx.idealShah) || 20,
+                    wangsaIdeal: getNum(idx.idealWangsa) || 20,
+                    smfoodIdeal: getNum(idx.idealSmfood) || 20,
+                    bspIdeal: getNum(idx.idealBsp) || 20,
+                };
+
+                result.push(product);
+            }
+
+            return result;
+        }
+
+        // ============================================================
+        // LOAD FILE
+        // ============================================================
+        function loadFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const text = e.target.result;
+                    const parsed = parseCSV(text);
+                    if (parsed.length === 0) {
+                        showToast('⚠️ No valid products found in file', 'error');
+                        return;
+                    }
+                    products = parsed;
+                    fileName = file.name;
+                    fileBadge.textContent = `📄 ${fileName} (${products.length} products)`;
+                    fileStatus.textContent = `✅ ${products.length} products loaded from ${fileName}`;
+                    showToast(`✅ Loaded ${products.length} products from ${fileName}`, 'success');
+                    saveData();
+                    renderTable();
+                    displayProduct(null);
+                } catch (err) {
+                    showToast('❌ Error parsing file: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ============================================================
+        // BRANCH FUNCTIONS
+        // ============================================================
+        function getBranchFields() {
+            const branch = currentBranch;
+            const map = {
+                'Shah Alam': { qty: 'shahQty', warning: 'shahWarning', ideal: 'shahIdeal' },
+                'Wangsa Melawati': { qty: 'wangsaQty', warning: 'wangsaWarning', ideal: 'wangsaIdeal' },
+                'SMFOOD (HQ)': { qty: 'smfoodQty', warning: 'smfoodWarning', ideal: 'smfoodIdeal' },
+                'BSP': { qty: 'bspQty', warning: 'bspWarning', ideal: 'bspIdeal' },
+            };
+            return map[branch] || map['Shah Alam'];
+        }
+
+        function getStock(product) {
+            const fields = getBranchFields();
+            return product[fields.qty] || 0;
+        }
+
+        function getWarning(product) {
+            const fields = getBranchFields();
+            return product[fields.warning] || 5;
+        }
+
+        function getIdeal(product) {
+            const fields = getBranchFields();
+            return product[fields.ideal] || 20;
+        }
+
+        // ============================================================
+        // PRODUCT FUNCTIONS
+        // ============================================================
+        function findProduct(query) {
+            if (!query) return null;
+            const q = query.trim();
+            let found = products.find(p => p.barcode === q);
+            if (found) return found;
+            found = products.find(p => p.sku === q);
+            if (found) return found;
+            found = products.find(p => p.barcode && p.barcode.includes(q));
+            if (found) return found;
+            found = products.find(p => p.sku.includes(q));
+            return found || null;
+        }
+
+        function displayProduct(product) {
+            if (!product) {
+                emptyState.style.display = 'flex';
+                productDetail.classList.remove('show');
+                currentProduct = null;
+                return;
+            }
+            currentProduct = product;
+            emptyState.style.display = 'none';
+            productDetail.classList.add('show');
+
+            const stock = getStock(product);
+            const warning = getWarning(product);
+            const ideal = getIdeal(product);
+
+            pSku.textContent = `SKU: ${product.sku}`;
+            pName.textContent = product.name || 'Unnamed';
+            pPrice.textContent = product.price ? `RM ${product.price.toFixed(2)}` : 'RM 0.00';
+            pStock.textContent = stock;
+            pStock.className = 'value' + (stock < 0 ? ' negative' : (stock < warning ? ' warning' : ''));
+            pWarning.textContent = warning;
+            pIdeal.textContent = ideal;
+            qtyInput.value = 1;
+        }
+
+        // ============================================================
+        // UPDATE STOCK
+        // ============================================================
+        function updateStock(product, qty) {
+            if (!product) return false;
+            if (qty === 0) {
+                showToast('Quantity must be non-zero', 'warning');
+                return false;
+            }
+
+            const fields = getBranchFields();
+            const oldQty = product[fields.qty] || 0;
+            const newQty = oldQty + qty;
+            product[fields.qty] = newQty;
+
+            const entry = {
+                timestamp: new Date().toISOString(),
+                sku: product.sku,
+                barcode: product.barcode,
+                name: product.name,
+                branch: currentBranch,
+                oldQty: oldQty,
+                change: qty,
+                newQty: newQty
+            };
+
+            const idx = updates.findIndex(u => u.sku === product.sku && u.branch === currentBranch);
+            if (idx !== -1) {
+                updates[idx] = entry;
+            } else {
+                updates.push(entry);
+            }
+
+            saveData();
+            renderTable();
+            displayProduct(product);
+            const msg = qty > 0 ? `+${qty}` : `${qty}`;
+            showToast(`✅ ${product.name}: ${oldQty} → ${newQty} (${msg})`, 'success');
+            return true;
+        }
+
+        // ============================================================
+        // PERSISTENCE
+        // ============================================================
+        function saveData() {
+            try {
+                localStorage.setItem('inv_products', JSON.stringify(products));
+                localStorage.setItem('inv_updates', JSON.stringify(updates));
+                localStorage.setItem('inv_filename', fileName);
+            } catch (e) {}
+        }
+
+        function loadData() {
+            try {
+                const p = localStorage.getItem('inv_products');
+                const u = localStorage.getItem('inv_updates');
+                const f = localStorage.getItem('inv_filename');
+                if (p) {
+                    const parsed = JSON.parse(p);
+                    if (parsed && parsed.length > 0) {
+                        products = parsed;
+                        fileName = f || 'Saved data';
+                        fileBadge.textContent = `📄 ${fileName} (${products.length} products)`;
+                        fileStatus.textContent = `✅ ${products.length} products loaded from ${fileName}`;
+                    }
+                }
+                if (u) {
+                    const parsed = JSON.parse(u);
+                    if (parsed && parsed.length > 0) updates = parsed;
+                }
+            } catch (e) {}
+
+            if (products.length === 0) {
+                fileStatus.textContent = '📂 Upload your CSV/Excel file to start';
+                fileBadge.textContent = '📄 No file loaded';
+            }
+            renderTable();
+        }
+
+        function resetData() {
+            if (confirm('Delete all data and start over?')) {
+                products = [];
+                updates = [];
+                fileName = '';
+                localStorage.removeItem('inv_products');
+                localStorage.removeItem('inv_updates');
+                localStorage.removeItem('inv_filename');
+                fileStatus.textContent = '📂 Upload your CSV/Excel file to start';
+                fileBadge.textContent = '📄 No file loaded';
+                renderTable();
+                displayProduct(null);
+                showToast('🔄 Data reset', 'info');
+            }
+        }
+
+        // ============================================================
+        // RENDER TABLE
+        // ============================================================
+        function renderTable() {
+            updateCount.textContent = updates.length;
+            if (updates.length === 0) {
+                tableBody.innerHTML =
+                    `<tr><td colspan="6" style="text-align:center;color:#999;padding:20px;">No updates yet</td></tr>`;
+                return;
+            }
+            const sorted = [...updates].reverse();
+            tableBody.innerHTML = sorted.map((u, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${u.barcode || u.sku}</strong></td>
+                    <td>${u.name}</td>
+                    <td>${u.branch}</td>
+                    <td class="qty-col ${u.newQty < 0 ? 'negative' : ''}">${u.newQty}</td>
+                    <td><button class="del-btn" data-sku="${u.sku}" data-branch="${u.branch}">✕</button></td>
+                </tr>
+            `).join('');
+
+            document.querySelectorAll('.del-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const sku = this.dataset.sku;
+                    const branch = this.dataset.branch;
+                    updates = updates.filter(u => !(u.sku === sku && u.branch === branch));
+                    saveData();
+                    renderTable();
+                    if (currentProduct && currentProduct.sku === sku) displayProduct(currentProduct);
+                    showToast('Removed', 'info');
+                });
+            });
+        }
+
+        // ============================================================
+        // SCANNER
+        // ============================================================
+        function startScanner() {
+            if (scannerRunning) return;
+
+            scannerContainer.innerHTML = '<div class="scan-overlay"></div>';
+
+            Quagga.init({
+                inputStream: {
+                    name: "Live",
+                    type: "LiveStream",
+                    target: scannerContainer,
+                    constraints: {
+                        width: 640,
+                        height: 480,
+                        facingMode: "environment"
+                    }
+                },
+                decoder: {
+                    readers: ["ean_reader", "ean_8_reader", "code_128_reader", "code_39_reader", "upc_reader",
+                        "upc_e_reader"
+                    ]
+                },
+                locate: true
+            }, function(err) {
+                if (err) {
+                    showToast('❌ Camera error: ' + err.message, 'error');
+                    scanStatus.textContent = '❌ Camera error';
+                    return;
+                }
+                Quagga.start();
+                scannerRunning = true;
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                cameraStatus.textContent = '● On';
+                cameraStatus.className = 'status on';
+                scanStatus.textContent = '📷 Scanning...';
+                showToast('📷 Camera started. Point at a barcode.', 'info');
+            });
+
+            Quagga.onDetected(function(result) {
+                const code = result.codeResult.code;
+                if (code && code !== lastScanned) {
+                    lastScanned = code;
+                    manualInput.value = code;
+                    scanStatus.textContent = `✅ Scanned: ${code}`;
+                    handleBarcode(code);
+                }
+            });
+        }
+
+        function stopScanner() {
+            if (!scannerRunning) return;
+            Quagga.stop();
+            scannerRunning = false;
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            cameraStatus.textContent = '● Off';
+            cameraStatus.className = 'status';
+            scanStatus.textContent = '⏹ Stopped';
+            showToast('⏹ Scanner stopped', 'info');
+            scannerContainer.innerHTML = '<div class="scan-overlay"></div>';
+        }
+
+        function handleBarcode(code) {
+            if (products.length === 0) {
+                showToast('⚠️ Please upload a CSV/Excel file first', 'warning');
+                scanStatus.textContent = '⚠️ Upload file first';
+                return;
+            }
+            const product = findProduct(code);
+            if (product) {
+                displayProduct(product);
+                scanStatus.textContent = `✅ Found: ${product.name}`;
+                showToast(`✅ Found: ${product.name}`, 'success');
+                qtyInput.focus();
+                qtyInput.select();
+            } else {
+                scanStatus.textContent = `❌ Not found: ${code}`;
+                showToast(`❌ No product for: ${code}`, 'error');
+                displayProduct(null);
+            }
+        }
+
+        // ============================================================
+        // MANUAL LOOKUP
+        // ============================================================
+        function manualLookup() {
+            if (products.length === 0) {
+                showToast('⚠️ Please upload a CSV/Excel file first', 'warning');
+                return;
+            }
+            const val = manualInput.value.trim();
+            if (!val) {
+                showToast('Enter barcode or SKU', 'warning');
+                return;
+            }
+            const product = findProduct(val);
+            if (product) {
+                displayProduct(product);
+                scanStatus.textContent = `✅ Found: ${product.name}`;
+                showToast(`✅ Found: ${product.name}`, 'success');
+                qtyInput.focus();
+                qtyInput.select();
+            } else {
+                scanStatus.textContent = `❌ Not found: ${val}`;
+                showToast(`❌ No product for: ${val}`, 'error');
+                displayProduct(null);
+            }
+        }
+
+        // ============================================================
+        // EXPORT
+        // ============================================================
+        function exportCSV() {
+            if (updates.length === 0) {
+                showToast('No updates to export', 'warning');
+                return;
+            }
+            let csv = 'SKU,Product,Barcode,Branch,Old Qty,Change,New Qty,Timestamp\n';
+            updates.forEach(u => {
+                csv +=
+                    `"${u.sku}","${u.name}","${u.barcode || ''}","${u.branch}",${u.oldQty},${u.change},${u.newQty},"${u.timestamp}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `inventory_${new Date().toISOString().slice(0,10)}.csv`;
+            link.click();
+            showToast('✅ CSV exported', 'success');
+        }
+
+        // ============================================================
+        // EVENT LISTENERS
+        // ============================================================
+        startBtn.addEventListener('click', startScanner);
+        stopBtn.addEventListener('click', stopScanner);
+
+        fileInput.addEventListener('change', function(e) {
+            if (this.files && this.files.length > 0) {
+                loadFile(this.files[0]);
+            }
+            this.value = '';
+        });
+
+        manualBtn.addEventListener('click', manualLookup);
+        manualInput.addEventListener('keydown', e => { if (e.key === 'Enter') manualLookup(); });
+
+        qtyDec.addEventListener('click', () => {
+            const v = parseInt(qtyInput.value) || 0;
+            if (v > 1) qtyInput.value = v - 1;
+        });
+        qtyInc.addEventListener('click', () => {
+            const v = parseInt(qtyInput.value) || 0;
+            qtyInput.value = v + 1;
+        });
+        qtyInput.addEventListener('keydown', e => { if (e.key === 'Enter') saveBtn.click(); });
+
+        saveBtn.addEventListener('click', function() {
+            if (products.length === 0) {
+                showToast('⚠️ Please upload a CSV/Excel file first', 'warning');
+                return;
+            }
+            if (!currentProduct) {
+                showToast('Scan a product first', 'warning');
+                return;
+            }
+            const qty = parseInt(qtyInput.value);
+            if (isNaN(qty) || qty === 0) {
+                showToast('Enter valid quantity', 'warning');
+                return;
+            }
+            updateStock(currentProduct, qty);
+            qtyInput.value = 1;
+        });
+
+        resetBtn.addEventListener('click', function() {
+            if (currentProduct) displayProduct(currentProduct);
+            else {
+                emptyState.style.display = 'flex';
+                productDetail.classList.remove('show');
+            }
+            showToast('Display reset', 'info');
+        });
+
+        branchSelect.addEventListener('change', function() {
+            currentBranch = this.value;
+            if (currentProduct) displayProduct(currentProduct);
+        });
+
+        clearBtn.addEventListener('click', function() {
+            if (updates.length === 0) { showToast('No updates', 'warning'); return; }
+            if (confirm('Clear all updates?')) {
+                updates = [];
+                saveData();
+                renderTable();
+                if (currentProduct) displayProduct(currentProduct);
+                showToast('All cleared', 'info');
+            }
+        });
+
+        exportBtn.addEventListener('click', exportCSV);
+        resetDataBtn.addEventListener('click', resetData);
+
+        document.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                if (currentProduct) saveBtn.click();
+            }
+        });
+
+        // ============================================================
+        // INIT
+        // ============================================================
+        loadData();
+
+        setTimeout(() => {
+            startScanner();
+        }, 1000);
+    </script>
+
+</body>
+</html>

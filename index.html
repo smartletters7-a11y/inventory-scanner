@@ -229,7 +229,7 @@ function render(p){const base=isFull(p.q,p.src)?copyScaled(p.src):warp(p.src,p.q
 let localDB;
 function initDB(){
   return new Promise((res,rej)=>{
-    const req=indexedDB.open('ScannerLocalDB',1);
+    const req=indexedDB.open('ScannerAppDB',1);
     req.onupgradeneeded=e=>{
       const db=e.target.result;
       if(!db.objectStoreNames.contains('drafts'))db.createObjectStore('drafts',{keyPath:'id'});
@@ -293,7 +293,7 @@ async function saveFile(name,blob){if(dl){try{await dl.save({filename:name,data:
 
 $('#bPdf').onclick=async()=>{if(!pages.length)return toast(T('needPage'));await busy(true);let r;try{r=await makePdf();}catch(e){await busy(false);return toast(T('pdfErr'));}await busy(false);if(await saveFile(r.name,r.blob))bump();};
 
-// دالة الحفظ في الأرشيف (تستخدم IndexedDB بدلاً من السحابة)
+// دالة الحفظ في الأرشيف (تستخدم IndexedDB)
 $('#bSave').onclick=async()=>{
   if(!pages.length)return toast(T('needPage'));
   await busy(true);

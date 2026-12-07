@@ -2,393 +2,92 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ماسح المستندات</title>
-<meta name="theme-color" content="#0052ff">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="الماسح">
-<link rel="apple-touch-icon" href="icon.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الماسح الضوئي</title>
 <link rel="icon" type="image/jpeg" href="icon.jpg">
-<link rel="manifest" href="manifest.json">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="apple-touch-icon" href="icon.jpg">
 <style>
-:root{color-scheme:light;--bg:#f4f7f9;--ink:#06222e;--card:#fff;--line:#d1e0e6;--mut:#5a7b88;--hot:#0052ff;--hotink:#fff;--ok:#2f8f6b}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;padding-bottom:calc(160px + env(safe-area-inset-bottom));overflow-x:hidden}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--card);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
-button:active{opacity:0.7}
-button svg{width:20px;height:20px;flex:none}
-.pri{background:var(--hot);color:var(--hotink);border-color:var(--hot)}
-.wrap{max-width:800px;margin:0 auto;padding:20px 16px 0}
-h1{font-size:24px;margin:0;flex:1}
-.sub{color:var(--mut);margin:8px 0 20px;font-size:14px}
-.tabs{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 20px}
-.tabs button{flex:1;border:0;background:transparent;box-shadow:none}
-.tabs button.on{background:var(--ink);color:var(--bg)}
-.cap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:20px}
-.cap button{min-height:70px;font-size:16px}
-.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
-.pg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;position:relative}
-.pg img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#eef6f9;border-radius:4px}
-.pg .no{position:absolute;top:10px;right:10px;background:var(--ink);color:var(--bg);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:12px;font-weight:700}
-.pg .acts{display:flex;gap:4px;margin-top:8px}
-.pg .acts button{flex:1;padding:0;min-height:36px;font-size:14px}
-.empty{border:2px dashed var(--line);border-radius:16px;padding:40px 20px;text-align:center;color:var(--mut);font-size:15px}
-.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:8px}
-.bar{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:10}
-.bar .in{max-width:800px;margin:0 auto;display:grid;gap:8px}
-.bar .row{display:flex;gap:8px}
-.bar input,.bar select{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
-.go2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.go2 button{min-height:50px;flex-direction:column;gap:2px;font-size:14px;padding:4px}
-.go2 button svg{width:22px;height:22px}
-.tools{display:flex;gap:8px;margin-top:20px}
-.tools button{flex:1;font-size:13px}
-#busy{position:fixed;inset:0;background:#031820b0;z-index:40;display:grid;place-items:center;color:#fff;font-weight:700}
-#busy[hidden]{display:none}
-#busy span::before{content:"";display:block;width:40px;height:40px;margin:0 auto 12px;border-radius:50%;border:4px solid #fff3;border-top-color:var(--hot);animation:sp 0.8s linear infinite}
-@keyframes sp{to{transform:rotate(1turn)}}
-#toast{position:fixed;bottom:180px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:50px;z-index:50;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
-#toast.show{opacity:1}
-.hid{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-.arcbar{display:flex;gap:8px;margin-bottom:16px}
-.arcbar input{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:15px}
-.arc{display:grid;gap:12px}
-.it{display:grid;grid-template-columns:80px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;border-right:4px solid var(--hot)}
-.it img{width:80px;height:110px;object-fit:cover;border-radius:6px;background:var(--bg)}
-.it b{display:block;font-size:16px;margin-bottom:4px}
-.it .m{display:block;font-size:12px;color:var(--mut);margin-bottom:8px}
-.it .acts{display:flex;gap:6px;flex-wrap:wrap}
-.it .acts button{min-height:36px;font-size:13px;padding:0 10px}
+body { font-family: system-ui, sans-serif; background:#f4f7f9; color:#06222e; margin:0; padding:16px; padding-bottom:120px; }
+.head { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
+.head img { width:50px; height:50px; border-radius:12px; }
+.btns { display:flex; gap:10px; margin-bottom:16px; }
+button { background:#fff; border:1px solid #ccc; padding:12px; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer; flex:1; }
+.pri { background:#0052ff; color:#fff; border-color:#0052ff; }
+.gallery { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.card { background:#fff; padding:8px; border-radius:10px; text-align:center; border:1px solid #ddd; }
+.card img { width:100%; height:120px; object-fit:cover; border-radius:6px; }
+.bar { position:fixed; bottom:0; left:0; right:0; background:#fff; padding:16px; border-top:1px solid #ddd; }
+input { width:100%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:8px; box-sizing:border-box; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div style="display:flex;align-items:center;gap:12px">
-    <img src="icon.jpg" alt="Icon" style="width:48px;height:48px;border-radius:12px;object-fit:cover;">
-    <h1>الماسح الضوئي</h1>
-  </div>
-  <p class="sub">امسح، حسّن، واحفظ مستنداتك بصيغة PDF.</p>
-  
-  <div class="tabs">
-    <button id="tScan" class="on">مسح جديد</button>
-    <button id="tArc">الأرشيف</button>
-  </div>
 
-  <section id="vArc" hidden>
-    <div class="arcbar">
-      <input id="q" type="search" placeholder="بحث بالاسم...">
-    </div>
-    <div class="arc" id="arc"></div>
-  </section>
-
-  <section id="vScan">
-    <div class="cap">
-      <button class="pri" id="bCam">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="4"/></svg>
-        كاميرا
-      </button>
-      <button id="bGal">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 5 5 3-3 5 5"/><circle cx="16" cy="9" r="1.6"/></svg>
-        معرض
-      </button>
-    </div>
-    <input type="file" id="iCam" class="hid" accept="image/*" capture="environment">
-    <input type="file" id="iGal" class="hid" accept="image/*" multiple>
-    <div id="tray" class="tray"></div>
-    <div class="tools" id="tools" hidden>
-      <button id="bClear">مسح الكل</button>
-    </div>
-  </section>
+<div class="head">
+  <img src="icon.jpg" alt="icon">
+  <h2>الماسح الضوئي</h2>
 </div>
 
-<div class="bar" id="bar">
-  <div class="in">
-    <div class="row">
-      <input id="fname" placeholder="اسم الملف">
-      <select id="size"><option value="a4">A4</option><option value="fit">حجم الصورة</option></select>
-    </div>
-    <div class="go2">
-      <button class="pri" id="bSave">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/><rect x="8" y="13" width="8" height="5"/></svg>
-        حفظ
-      </button>
-      <button class="pri" id="bPdf">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
-        تحميل
-      </button>
-    </div>
-  </div>
+<div class="btns">
+  <button class="pri" onclick="document.getElementById('cam').click()">📷 كاميرا</button>
+  <button onclick="document.getElementById('gal').click()">🖼️ معرض</button>
 </div>
+<input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="add(this)">
+<input type="file" id="gal" accept="image/*" multiple style="display:none" onchange="add(this)">
 
-<div id="busy" hidden><span>جارٍ المعالجة…</span></div>
-<div id="toast"></div>
+<div class="gallery" id="list"></div>
 
-<div id="installModal" style="display:none;position:fixed;inset:0;background:#000c;z-index:80;place-items:center;padding:20px">
-  <div style="background:#fff;border-radius:20px;padding:24px;max-width:350px;width:100%;text-align:center;color:#06222e">
-    <img src="icon.jpg" style="width:64px;height:64px;border-radius:16px;margin-bottom:12px">
-    <h2 style="margin:0 0 8px;font-size:20px">تثبيت التطبيق</h2>
-    <p id="instTxt" style="font-size:14px;line-height:1.8;color:#5a7b88;margin-bottom:20px"></p>
-    <button onclick="document.getElementById('installModal').style.display='none'" style="width:100%;background:#0052ff;color:#fff;border:none;min-height:48px;font-size:16px">حسناً، فهمت</button>
+<div class="bar">
+  <input type="text" id="fname" placeholder="اسم الملف" value="مستند">
+  <div class="btns">
+    <button class="pri" onclick="saveArchive()">💾 حفظ بالأرشيف</button>
+    <button class="pri" onclick="downloadPDF()">⬇️ تحميل PDF</button>
   </div>
 </div>
 
 <script>
-const $ = s => document.querySelector(s);
-const pages = [];
-let localDB;
+let pages = [];
 
-// تهيئة قاعدة البيانات
-function initDB() {
-  return new Promise((res, rej) => {
-    const req = indexedDB.open('ScannerDB_Final', 1);
-    req.onupgradeneeded = e => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains('drafts')) db.createObjectStore('drafts', { keyPath: 'id' });
-      if (!db.objectStoreNames.contains('archive')) db.createObjectStore('archive', { keyPath: 'id', autoIncrement: true });
+function add(input) {
+  const files = Array.from(input.files);
+  input.value = '';
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      pages.push(e.target.result);
+      draw();
     };
-    req.onsuccess = () => { localDB = req.result; res(); };
-    req.onerror = () => rej();
+    reader.readAsDataURL(file);
   });
 }
 
-function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
-function busy(on) { $('#busy').hidden = !on; return new Promise(r => setTimeout(r, on ? 50 : 0)); }
-const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const ctx = c => c.getContext('2d');
-
-function loadImg(file) { return new Promise((res, rej) => { const u = URL.createObjectURL(file); const im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(im); }; im.onerror = () => { URL.revokeObjectURL(u); rej(); }; im.src = u; }); }
-function toCanvas(im) { const c = mk(im.naturalWidth, im.naturalHeight); ctx(c).drawImage(im, 0, 0); return c; }
-
-function dataURLtoBlob(dataurl) {
-  const arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)[1], bstr = atob(arr[1]);
-  const u8arr = new Uint8Array(bstr.length);
-  for (let i = 0; i < bstr.length; i++) u8arr[i] = bstr.charCodeAt(i);
-  return new Blob([u8arr], { type: mime });
-}
-
-// الحفظ التلقائي
-async function saveDraft() {
-  if (!localDB) return;
-  const tx = localDB.transaction('drafts', 'readwrite');
-  const store = tx.objectStore('drafts');
-  if (pages.length === 0) store.delete('current');
-  else store.put({ id: 'current', pages: pages.map(p => ({ src: p.src.toDataURL('image/jpeg', 0.8) })) });
-}
-async function loadDraft() {
-  if (!localDB) return;
-  const req = localDB.transaction('drafts', 'readonly').objectStore('drafts').get('current');
-  req.onsuccess = async () => {
-    if (req.result && req.result.pages) {
-      await busy(true);
-      for (const d of req.result.pages) {
-        const im = await loadImg(dataURLtoBlob(d.src));
-        const p = { src: toCanvas(im) };
-        render(p);
-        pages.push(p);
-      }
-      await busy(false); draw();
-    }
-  };
-}
-
-function render(p) {
-  p.out = p.src;
-  const k = 260 / Math.max(p.out.width, p.out.height);
-  const t = mk(Math.round(p.out.width * k), Math.round(p.out.height * k));
-  ctx(t).drawImage(p.out, 0, 0, t.width, t.height);
-  p.thumb = t.toDataURL('image/jpeg', 0.8);
-}
-
 function draw() {
-  const tr = $('#tray');
-  $('#tools').hidden = pages.length < 2;
-  if (!pages.length) {
-    tr.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>لا توجد صفحات</b>اضغط «كاميرا» للبدء.</div>`;
-    return;
-  }
-  tr.innerHTML = pages.map((p, i) => `
-    <div class="pg">
-      <span class="no">${i+1}</span>
-      <img src="${p.thumb}">
-      <div class="acts">
-        <button onclick="delPage(${i})">حذف</button>
-      </div>
+  const list = document.getElementById('list');
+  list.innerHTML = pages.map((p, i) => `
+    <div class="card">
+      <img src="${p}">
+      <button style="margin-top:8px; background:#ffebee; color:#c62828; border-color:#ffcdd2; padding:6px; width:100%" onclick="pages.splice(${i},1); draw();">حذف</button>
     </div>
   `).join('');
 }
 
-window.delPage = function(i) { pages.splice(i, 1); draw(); saveDraft(); };
-
-async function addFiles(files) {
-  if (!files.length) return;
-  await busy(true);
-  for (const f of files) {
-    try {
-      const c = toCanvas(await loadImg(f));
-      const p = { src: c };
-      render(p);
-      pages.push(p);
-    } catch (e) {}
-  }
-  await busy(false); draw(); saveDraft(); toast('تمت الإضافة');
+// دالة بسيطة جداً لإنشاء PDF
+function downloadPDF() {
+  if(!pages.length) return alert('أضف صورة أولاً');
+  const name = document.getElementById('fname').value || 'مستند';
+  const w = window.open('', '_blank');
+  w.document.write('<html><body style="margin:0">');
+  pages.forEach(p => w.document.write('<img src="'+p+'" style="width:100%;page-break-after:always;">'));
+  w.document.write('</body></html>');
+  w.document.close();
+  setTimeout(() => { w.print(); }, 500);
 }
 
-$('#bCam').onclick = () => $('#iCam').click();
-$('#bGal').onclick = () => $('#iGal').click();
-$('#iCam').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); };
-$('#iGal').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); };
-$('#bClear').onclick = () => { pages.length = 0; draw(); saveDraft(); };
-
-// إنشاء PDF
-function buildPdf(imgs) {
-  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
-  const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); len += u.length; };
-  const obj = (id, body) => { offs[id] = len; put(id + ' 0 obj\n' + body + '\nendobj\n'); };
-  const n = imgs.length, total = 2 + n * 3;
-  put('%PDF-1.4\n');
-  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
-  obj(2, `<< /Type /Pages /Kids [${imgs.map((_, i) => (3 + i * 3) + ' 0 R').join(' ')}] /Count ${n} >>`);
-  imgs.forEach((im, i) => {
-    const pid = 3 + i * 3, iid = pid + 1, cid = pid + 2;
-    const pw = 595.28, ph = 841.89, k = Math.min(pw / im.w, ph / im.h);
-    const dw = im.w * k, dh = im.h * k, dx = (pw - dw) / 2, dy = (ph - dh) / 2;
-    obj(pid, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 ${iid} 0 R >> >> /Contents ${cid} 0 R >>`);
-    offs[iid] = len; put(`${iid} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.b.length} >>\nstream\n`); put(im.b); put('\nendstream\nendobj\n');
-    const cs = `q ${dw} 0 0 ${dh} ${dx} ${dy} cm /Im0 Do Q`;
-    obj(cid, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
-  });
-  const xr = len; let x = `xref\n0 ${total + 1}\n0000000000 65535 f \n`;
-  for (let i = 1; i <= total; i++) x += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
-  put(x + `trailer\n<< /Size ${total + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
-  const out = new Uint8Array(len); let o = 0;
-  for (const p of parts) { out.set(p, o); o += p.length; }
-  return out;
+// حفظ في الذاكرة (محلي)
+function saveArchive() {
+  if(!pages.length) return alert('أضف صورة أولاً');
+  localStorage.setItem('scanner_archive', JSON.stringify(pages));
+  alert('تم الحفظ محلياً (مؤقتاً)');
 }
-
-async function makePdf() {
-  const imgs = [];
-  for (const p of pages) {
-    const bl = await new Promise(r => p.out.toBlob(r, 'image/jpeg', 0.85));
-    imgs.push({ b: new Uint8Array(await bl.arrayBuffer()), w: p.out.width, h: p.out.height });
-  }
-  const name = ($('#fname').value.trim() || 'مستند') + '.pdf';
-  return { name, blob: new Blob([buildPdf(imgs)], { type: 'application/pdf' }) };
-}
-
-// التحميل
-$('#bPdf').onclick = async () => {
-  if (!pages.length) return toast('أضف صفحة أولاً');
-  await busy(true);
-  const r = await makePdf();
-  const a = document.createElement('a'); a.href = URL.createObjectURL(r.blob); a.download = r.name;
-  document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
-  await busy(false); toast('تم التحميل');
-};
-
-// الحفظ في الأرشيف (تم الإصلاح بتحويل الملف إلى نص)
-$('#bSave').onclick = async () => {
-  if (!pages.length) return toast('أضف صفحة أولاً');
-  await busy(true);
-  try {
-    const r = await makePdf();
-    const blobText = await new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.readAsDataURL(r.blob);
-    });
-
-    const tx = localDB.transaction('archive', 'readwrite');
-    tx.objectStore('archive').add({ 
-      name: r.name, 
-      blobText: blobText, 
-      date: new Date().toISOString(), 
-      pages: pages.length, 
-      thumb: pages[0].thumb 
-    });
-    
-    tx.oncomplete = () => { 
-      pages.length = 0; 
-      saveDraft(); 
-      draw(); 
-      loadArchive(); 
-      toast('تم الحفظ في الأرشيف بنجاح'); 
-      busy(false); 
-    };
-  } catch (e) {
-    toast('حدث خطأ أثناء الحفظ');
-    busy(false);
-  }
-};
-
-$('#tScan').onclick = () => { $('#vArc').hidden = true; $('#vScan').hidden = false; $('#bar').hidden = false; $('#tArc').classList.remove('on'); $('#tScan').classList.add('on'); };
-$('#tArc').onclick = () => { $('#vArc').hidden = false; $('#vScan').hidden = true; $('#bar').hidden = true; $('#tScan').classList.remove('on'); $('#tArc').classList.add('on'); loadArchive(); };
-
-async function loadArchive() {
-  if (!localDB) return;
-  const req = localDB.transaction('archive', 'readonly').objectStore('archive').getAll();
-  req.onsuccess = () => {
-    const rows = req.result.reverse();
-    const box = $('#arc');
-    if (!rows.length) { box.innerHTML = '<div class="empty">الأرشيف فارغ</div>'; return; }
-    box.innerHTML = rows.map(r => `
-      <div class="it">
-        <img src="${r.thumb}">
-        <div>
-          <b>${r.name}</b>
-          <span class="m">${new Date(r.date).toLocaleDateString('ar-EG')} · ${r.pages} صفحات</span>
-          <div class="acts">
-            <button onclick="dlArc(${r.id})">تنزيل</button>
-            <button onclick="rmArc(${r.id})" style="background:#ffebee;color:#c62828;border-color:#ffcdd2">حذف</button>
-          </div>
-        </div>
-      </div>
-    `).join('');
-  };
-}
-
-// تنزيل من الأرشيف
-window.dlArc = async function(id) {
-  const req = localDB.transaction('archive', 'readonly').objectStore('archive').get(id);
-  req.onsuccess = () => {
-    const r = req.result;
-    if(!r || !r.blobText) return;
-    const a = document.createElement('a'); 
-    a.href = r.blobText; 
-    a.download = r.name;
-    document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
-  };
-};
-
-window.rmArc = function(id) {
-  const tx = localDB.transaction('archive', 'readwrite');
-  tx.objectStore('archive').delete(id);
-  tx.oncomplete = loadArchive;
-};
-
-// التثبيت
-(function() {
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-  const isMobile = isIOS || /Android/.test(navigator.userAgent);
-  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-  if (!isMobile || isStandalone) return;
-  
-  setTimeout(() => {
-    const modal = $('#installModal');
-    if (isIOS) {
-      $('#instTxt').innerHTML = 'لإضافة التطبيق على الآيفون:<br><br>1. اضغط زر <b>المشاركة</b> في أسفل سفاري.<br>2. اختر <b>إضافة إلى الشاشة الرئيسية</b>.<br>3. اضغط <b>إضافة</b>.';
-      modal.style.display = 'grid';
-    } else {
-      $('#instTxt').innerHTML = 'لإضافة التطبيق على الأندرويد:<br><br>1. افتح قائمة المتصفح (⋮).<br>2. اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.';
-      modal.style.display = 'grid';
-    }
-  }, 3000);
-})();
-
-initDB().then(() => { loadDraft(); draw(); });
 </script>
 </body>
 </html>

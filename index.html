@@ -28,11 +28,11 @@ h1{font-size:24px;margin:0;flex:1}
 .tabs{display:flex;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin:0 0 20px}
 .tabs button{flex:1;border:0;background:transparent;box-shadow:none}
 .tabs button.on{background:var(--ink);color:var(--bg)}
-.cap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:10px;margin-bottom:20px}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:20px}
 .cap button{min-height:70px;font-size:16px}
 .tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .pg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;position:relative}
-.pg img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#eef6f9;border-radius:4px;cursor:pointer}
+.pg img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#eef6f9;border-radius:4px}
 .pg .no{position:absolute;top:10px;right:10px;background:var(--ink);color:var(--bg);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:12px;font-weight:700}
 .pg .acts{display:flex;gap:4px;margin-top:8px}
 .pg .acts button{flex:1;padding:0;min-height:36px;font-size:14px}
@@ -141,9 +141,10 @@ const $ = s => document.querySelector(s);
 const pages = [];
 let localDB;
 
+// تهيئة قاعدة البيانات
 function initDB() {
   return new Promise((res, rej) => {
-    const req = indexedDB.open('ScannerDB_Lite', 1);
+    const req = indexedDB.open('ScannerDB_Final', 1);
     req.onupgradeneeded = e => {
       const db = e.target.result;
       if (!db.objectStoreNames.contains('drafts')) db.createObjectStore('drafts', { keyPath: 'id' });
@@ -169,6 +170,7 @@ function dataURLtoBlob(dataurl) {
   return new Blob([u8arr], { type: mime });
 }
 
+// الحفظ التلقائي
 async function saveDraft() {
   if (!localDB) return;
   const tx = localDB.transaction('drafts', 'readwrite');
@@ -234,12 +236,14 @@ async function addFiles(files) {
   }
   await busy(false); draw(); saveDraft(); toast('تمت الإضافة');
 }
+
 $('#bCam').onclick = () => $('#iCam').click();
 $('#bGal').onclick = () => $('#iGal').click();
 $('#iCam').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); };
 $('#iGal').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addFiles(f); };
 $('#bClear').onclick = () => { pages.length = 0; draw(); saveDraft(); };
 
+// إنشاء PDF
 function buildPdf(imgs) {
   const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
   const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); len += u.length; };
@@ -275,6 +279,7 @@ async function makePdf() {
   return { name, blob: new Blob([buildPdf(imgs)], { type: 'application/pdf' }) };
 }
 
+// التحميل
 $('#bPdf').onclick = async () => {
   if (!pages.length) return toast('أضف صفحة أولاً');
   await busy(true);
@@ -284,13 +289,39 @@ $('#bPdf').onclick = async () => {
   await busy(false); toast('تم التحميل');
 };
 
+// الحفظ في الأرشيف (تم الإصلاح بتحويل الملف إلى نص)
 $('#bSave').onclick = async () => {
   if (!pages.length) return toast('أضف صفحة أولاً');
   await busy(true);
-  const r = await makePdf();
-  const tx = localDB.transaction('archive', 'readwrite');
-  tx.objectStore('archive').add({ name: r.name, blob: r.blob, date: new Date().toISOString(), pages: pages.length, thumb: pages[0].thumb });
-  tx.oncomplete = () => { pages.length = 0; saveDraft(); draw(); loadArchive(); toast('تم الحفظ في الأرشيف'); busy(false); };
+  try {
+    const r = await makePdf();
+    const blobText = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.readAsDataURL(r.blob);
+    });
+
+    const tx = localDB.transaction('archive', 'readwrite');
+    tx.objectStore('archive').add({ 
+      name: r.name, 
+      blobText: blobText, 
+      date: new Date().toISOString(), 
+      pages: pages.length, 
+      thumb: pages[0].thumb 
+    });
+    
+    tx.oncomplete = () => { 
+      pages.length = 0; 
+      saveDraft(); 
+      draw(); 
+      loadArchive(); 
+      toast('تم الحفظ في الأرشيف بنجاح'); 
+      busy(false); 
+    };
+  } catch (e) {
+    toast('حدث خطأ أثناء الحفظ');
+    busy(false);
+  }
 };
 
 $('#tScan').onclick = () => { $('#vArc').hidden = true; $('#vScan').hidden = false; $('#bar').hidden = false; $('#tArc').classList.remove('on'); $('#tScan').classList.add('on'); };
@@ -319,19 +350,26 @@ async function loadArchive() {
   };
 }
 
+// تنزيل من الأرشيف
 window.dlArc = async function(id) {
   const req = localDB.transaction('archive', 'readonly').objectStore('archive').get(id);
   req.onsuccess = () => {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(req.result.blob); a.download = req.result.name;
+    const r = req.result;
+    if(!r || !r.blobText) return;
+    const a = document.createElement('a'); 
+    a.href = r.blobText; 
+    a.download = r.name;
     document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
   };
 };
+
 window.rmArc = function(id) {
   const tx = localDB.transaction('archive', 'readwrite');
   tx.objectStore('archive').delete(id);
   tx.oncomplete = loadArchive;
 };
 
+// التثبيت
 (function() {
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
   const isMobile = isIOS || /Android/.test(navigator.userAgent);
@@ -344,7 +382,7 @@ window.rmArc = function(id) {
       $('#instTxt').innerHTML = 'لإضافة التطبيق على الآيفون:<br><br>1. اضغط زر <b>المشاركة</b> في أسفل سفاري.<br>2. اختر <b>إضافة إلى الشاشة الرئيسية</b>.<br>3. اضغط <b>إضافة</b>.';
       modal.style.display = 'grid';
     } else {
-      $('#instTxt').innerHTML = 'لإضافة التطبيق على الأندرويد:<br><br>1. افتح قائمة المتصفح (⋮).<br>2. اختر <b>تثبيت التطبيق</b>.';
+      $('#instTxt').innerHTML = 'لإضافة التطبيق على الأندرويد:<br><br>1. افتح قائمة المتصفح (⋮).<br>2. اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.';
       modal.style.display = 'grid';
     }
   }, 3000);

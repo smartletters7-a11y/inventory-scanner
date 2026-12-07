@@ -2,92 +2,253 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>الماسح الضوئي</title>
+<meta name="theme-color" content="#0052ff">
 <link rel="icon" type="image/jpeg" href="icon.jpg">
 <link rel="apple-touch-icon" href="icon.jpg">
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
 <style>
-body { font-family: system-ui, sans-serif; background:#f4f7f9; color:#06222e; margin:0; padding:16px; padding-bottom:120px; }
-.head { display:flex; align-items:center; gap:12px; margin-bottom:20px; }
-.head img { width:50px; height:50px; border-radius:12px; }
-.btns { display:flex; gap:10px; margin-bottom:16px; }
-button { background:#fff; border:1px solid #ccc; padding:12px; border-radius:10px; font-size:16px; font-weight:bold; cursor:pointer; flex:1; }
-.pri { background:#0052ff; color:#fff; border-color:#0052ff; }
-.gallery { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-.card { background:#fff; padding:8px; border-radius:10px; text-align:center; border:1px solid #ddd; }
-.card img { width:100%; height:120px; object-fit:cover; border-radius:6px; }
-.bar { position:fixed; bottom:0; left:0; right:0; background:#fff; padding:16px; border-top:1px solid #ddd; }
-input { width:100%; padding:10px; margin-bottom:10px; border:1px solid #ccc; border-radius:8px; box-sizing:border-box; }
+:root{--bg:#f4f7f9;--ink:#06222e;--card:#fff;--line:#d1e0e6;--mut:#5a7b88;--hot:#0052ff;--hotink:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;padding-bottom:160px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--card);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
+button:active{opacity:0.7}
+.pri{background:var(--hot);color:var(--hotink);border-color:var(--hot)}
+.wrap{max-width:800px;margin:0 auto;padding:20px 16px}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.head img{width:48px;height:48px;border-radius:12px;object-fit:cover}
+.head h1{margin:0;font-size:22px}
+.cap{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.cap button{min-height:70px;font-size:16px}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.pg{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;position:relative}
+.pg img{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#eef6f9;border-radius:4px}
+.pg .no{position:absolute;top:10px;right:10px;background:var(--ink);color:var(--bg);border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:12px;font-weight:700}
+.pg .acts{display:flex;gap:4px;margin-top:8px}
+.pg .acts button{flex:1;padding:0;min-height:36px;font-size:14px}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:40px 20px;text-align:center;color:var(--mut);font-size:15px}
+.bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:10}
+.bar-in{max-width:800px;margin:0 auto;display:grid;gap:8px}
+.bar input{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
+.go3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.go3 button{flex-direction:column;gap:2px;font-size:13px;padding:4px;min-height:50px}
+.hid{display:none}
+#busy{position:fixed;inset:0;background:#031820b0;z-index:40;display:grid;place-items:center;color:#fff;font-weight:700}
+#busy span::before{content:"";display:block;width:40px;height:40px;margin:0 auto 12px;border-radius:50%;border:4px solid #fff3;border-top-color:var(--hot);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+#toast{position:fixed;bottom:180px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:50px;z-index:50;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+/* Editor */
+#ed{position:fixed;inset:0;background:#031820;color:#dff1f7;z-index:20;display:flex;flex-direction:column}
+#ed[hidden]{display:none}
+.edtop{display:flex;align-items:center;gap:8px;padding:10px}
+.edtop b{flex:1;text-align:center;font-size:14px;color:#9cc3d1}
+#ed button{background:#0d3243;border-color:#1d4a5d;color:#dff1f7}
+#ed .pri{background:var(--hot);border-color:var(--hot)}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:none;direction:ltr;display:grid;place-items:center}
+#edImg{max-width:100%;max-height:100%;transition:transform 0.3s}
+.edbar{padding:10px;display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;gap:6px;overflow-x:auto}
+.chips button{flex:none;font-size:14px}
+#ed .chips .on{background:#dff1f7;color:#06222e}
+.edrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.edrow button{font-size:13px;padding:0 6px}
 </style>
 </head>
 <body>
-
-<div class="head">
-  <img src="icon.jpg" alt="icon">
-  <h2>الماسح الضوئي</h2>
+<div class="wrap">
+  <div class="head">
+    <img src="icon.jpg" alt="Icon">
+    <h1>الماسح الضوئي</h1>
+  </div>
+  
+  <div class="cap">
+    <button class="pri" onclick="document.getElementById('cam').click()">📷 كاميرا</button>
+    <button onclick="document.getElementById('gal').click()">🖼️ معرض</button>
+  </div>
+  <input type="file" id="cam" class="hid" accept="image/*" capture="environment" onchange="addFiles(this)">
+  <input type="file" id="gal" class="hid" accept="image/*" multiple onchange="addFiles(this)">
+  
+  <div id="tray" class="tray"></div>
 </div>
-
-<div class="btns">
-  <button class="pri" onclick="document.getElementById('cam').click()">📷 كاميرا</button>
-  <button onclick="document.getElementById('gal').click()">🖼️ معرض</button>
-</div>
-<input type="file" id="cam" accept="image/*" capture="environment" style="display:none" onchange="add(this)">
-<input type="file" id="gal" accept="image/*" multiple style="display:none" onchange="add(this)">
-
-<div class="gallery" id="list"></div>
 
 <div class="bar">
-  <input type="text" id="fname" placeholder="اسم الملف" value="مستند">
-  <div class="btns">
-    <button class="pri" onclick="saveArchive()">💾 حفظ بالأرشيف</button>
-    <button class="pri" onclick="downloadPDF()">⬇️ تحميل PDF</button>
+  <div class="bar-in">
+    <input type="text" id="fname" placeholder="اسم الملف" value="مستند">
+    <div class="go3">
+      <button class="pri" onclick="sharePDF()">📤 مشاركة</button>
+      <button class="pri" onclick="downloadPDF()">⬇️ تحميل</button>
+      <button class="pri" onclick="installApp()">📱 التطبيق</button>
+    </div>
   </div>
 </div>
 
-<script>
-let pages = [];
+<div id="ed" hidden>
+  <div class="edtop"><button onclick="closeEd()">إلغاء</button><b>تعديل الصورة</b><button class="pri" onclick="saveEd()">تم</button></div>
+  <div id="stage"><img id="edImg" src=""></div>
+  <div class="edbar">
+    <div class="chips">
+      <button onclick="applyFilter('none')">أصلي</button>
+      <button onclick="applyFilter('grayscale(100%)')">أبيض وأسود</button>
+      <button onclick="applyFilter('grayscale(100%) contrast(1.5)')">محسّن</button>
+    </div>
+    <div class="edrow">
+      <button onclick="rotateImg()">↻ تدوير</button>
+      <button onclick="resetEd()">إعادة ضبط</button>
+      <button class="pri" onclick="saveEd()">حفظ</button>
+    </div>
+  </div>
+</div>
 
-function add(input) {
+<div id="busy" hidden><span>جارٍ المعالجة…</span></div>
+<div id="toast"></div>
+
+<script>
+const pages = [];
+let currentIdx = -1;
+let currentRot = 0;
+let currentFilter = 'none';
+
+// إضافة صور
+function addFiles(input) {
   const files = Array.from(input.files);
   input.value = '';
+  if(!files.length) return;
+  showBusy(true);
+  
   files.forEach(file => {
     const reader = new FileReader();
     reader.onload = (e) => {
-      pages.push(e.target.result);
+      pages.push({ data: e.target.result, rot: 0, filter: 'none' });
       draw();
     };
     reader.readAsDataURL(file);
   });
+  setTimeout(() => showBusy(false), 500);
 }
 
+// رسم الصفحات
 function draw() {
-  const list = document.getElementById('list');
-  list.innerHTML = pages.map((p, i) => `
-    <div class="card">
-      <img src="${p}">
-      <button style="margin-top:8px; background:#ffebee; color:#c62828; border-color:#ffcdd2; padding:6px; width:100%" onclick="pages.splice(${i},1); draw();">حذف</button>
+  const tr = document.getElementById('tray');
+  if (!pages.length) {
+    tr.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>لا توجد صفحات</b>اضغط «كاميرا» للبدء.</div>`;
+    return;
+  }
+  tr.innerHTML = pages.map((p, i) => `
+    <div class="pg">
+      <span class="no">${i+1}</span>
+      <img src="${p.data}" style="transform:rotate(${p.rot}deg); filter:${p.filter}">
+      <div class="acts">
+        <button onclick="openEd(${i})">✏️</button>
+        <button onclick="delPage(${i})" style="color:#c62828">✕</button>
+      </div>
     </div>
   `).join('');
 }
 
-// دالة بسيطة جداً لإنشاء PDF
-function downloadPDF() {
-  if(!pages.length) return alert('أضف صورة أولاً');
-  const name = document.getElementById('fname').value || 'مستند';
-  const w = window.open('', '_blank');
-  w.document.write('<html><body style="margin:0">');
-  pages.forEach(p => w.document.write('<img src="'+p+'" style="width:100%;page-break-after:always;">'));
-  w.document.write('</body></html>');
-  w.document.close();
-  setTimeout(() => { w.print(); }, 500);
+function delPage(i) { pages.splice(i, 1); draw(); }
+
+// نافذة التعديل
+function openEd(i) {
+  currentIdx = i;
+  currentRot = pages[i].rot;
+  currentFilter = pages[i].filter;
+  document.getElementById('edImg').src = pages[i].data;
+  document.getElementById('edImg').style.filter = currentFilter;
+  document.getElementById('edImg').style.transform = `rotate(${currentRot}deg)`;
+  document.getElementById('ed').hidden = false;
+}
+function closeEd() { document.getElementById('ed').hidden = true; }
+function rotateImg() { 
+  currentRot = (currentRot + 90) % 360; 
+  document.getElementById('edImg').style.transform = `rotate(${currentRot}deg)`; 
+}
+function applyFilter(f) { 
+  currentFilter = f; 
+  document.getElementById('edImg').style.filter = f; 
+}
+function resetEd() { 
+  currentRot = 0; currentFilter = 'none'; 
+  document.getElementById('edImg').style.transform = `rotate(0deg)`; 
+  document.getElementById('edImg').style.filter = 'none'; 
+}
+function saveEd() {
+  pages[currentIdx].rot = currentRot;
+  pages[currentIdx].filter = currentFilter;
+  draw();
+  closeEd();
 }
 
-// حفظ في الذاكرة (محلي)
-function saveArchive() {
-  if(!pages.length) return alert('أضف صورة أولاً');
-  localStorage.setItem('scanner_archive', JSON.stringify(pages));
-  alert('تم الحفظ محلياً (مؤقتاً)');
+// إنشاء PDF
+function showBusy(on) { document.getElementById('busy').hidden = !on; }
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2500); }
+
+function buildPdf() {
+  const imgs = [];
+  for(let i=0; i<pages.length; i++) {
+    const cvs = document.createElement('canvas');
+    const img = new Image();
+    img.src = pages[i].data;
+    const s = Math.max(img.width, img.height);
+    const k = 1200 / s;
+    cvs.width = img.width * k;
+    cvs.height = img.height * k;
+    const cx = cvs.getContext('2d');
+    cx.filter = pages[i].filter;
+    cx.translate(cvs.width/2, cvs.height/2);
+    cx.rotate(pages[i].rot * Math.PI / 180);
+    cx.drawImage(img, -cvs.width/2, -cvs.height/2, cvs.width, cvs.height);
+    imgs.push(cvs.toDataURL('image/jpeg', 0.85));
+  }
+  const w = window.open('', '_blank');
+  w.document.write('<html><body style="margin:0;background:#fff">');
+  imgs.forEach(p => w.document.write('<img src="'+p+'" style="width:100%;page-break-after:always;display:block;">'));
+  w.document.write('</body></html>');
+  w.document.close();
+  return w;
 }
+
+// الأزرار السفلية
+function downloadPDF() {
+  if(!pages.length) return toast('أضف صورة أولاً');
+  showBusy(true);
+  const w = buildPdf();
+  setTimeout(() => { 
+    w.print(); 
+    showBusy(false); 
+    toast('اختر "حفظ كـ PDF" من قائمة الطباعة');
+  }, 800);
+}
+
+async function sharePDF() {
+  if(!pages.length) return toast('أضف صورة أولاً');
+  showBusy(true);
+  const w = buildPdf();
+  setTimeout(async () => {
+    try {
+      await navigator.share({ title: document.getElementById('fname').value, text: 'مستند', url: w.location.href });
+      showBusy(false);
+    } catch(e) { 
+      showBusy(false); 
+      toast('متصفحك لا يدعم المشاركة المباشرة، تم فتح نافذة الطباعة'); 
+      w.print();
+    }
+  }, 800);
+}
+
+function installApp() {
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  if(isIOS) {
+    alert('لإضافة التطبيق على الآيفون:\n1. اضغط زر المشاركة في أسفل سفاري.\n2. اختر "إضافة إلى الشاشة الرئيسية".\n3. اضغط "إضافة".');
+  } else {
+    alert('لإضافة التطبيق على الأندرويد:\n1. افتح قائمة المتصفح (⋮).\n2. اختر "تثبيت التطبيق" أو "إضافة إلى الشاشة الرئيسية".');
+  }
+}
+
+// التشغيل
+draw();
 </script>
 </body>
 </html>
